@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stand Auto</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+  }
+
+  /* MENU LATERAL */
+  #lateral {
+    position: fixed;
+    top: 0;
+    left: -260px; /* escondido */
+    width: 260px;
+    height: 100%;
+    background: #333;
+    color: white;
+    padding: 20px;
+    transition: left 0.3s ease;
+    z-index: 1000;
+  }
+  #lateral h2 {
+    margin-top: 0;
+  }
+  #lateral button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 10px;
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #007bff;
+    color: white;
+    padding: 10px 20px;
+  }
+  header h1 { margin: 0; }
+  header button {
+    background: white;
+    color: #007bff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  /* FAIXA CENTRAL DE CARDS */
+  main {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; /* centra os cards */
+    gap: 20px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .carro-card {
+    background: white;
+    width: 280px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .carro-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+  }
+  .carro-card .conteudo {
+    padding: 15px;
+  }
+  .carro-card h3 {
+    margin: 0 0 10px 0;
+  }
+  .carro-card p {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+  .carro-card button {
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .carro-card button:hover {
+    background: #0056b3;
+  }
+</style>
+</head>
+<body>
+
+<!-- MENU LATERAL -->
+<div id="lateral">
+  <h2>Menu Lateral</h2>
+  <p>Aqui podes adicionar links ou informações.</p>
+  <button onclick="fecharLateral()">Fechar</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1>Stand Auto</h1>
+  <button onclick="abrirLateral()">☰ Menu</button>
+</header>
+
+<!-- FAIXA CENTRAL DE CARDS -->
+<main id="cards-container">
+  <!-- cards gerados via JS -->
+</main>
+
+<!-- Tabletop.js -->
+<script src="https://cdn.jsdelivr.net/npm/tabletop@1.6.0/src/tabletop.min.js"></script>
+<script>
+  const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTIh1LUbj10QAweK0SppgshhzaeNCTMd-9X3_qrgB6m_nW3o67rgjOoDOTbq-d__Jgd2s3oOd1585OP/pub?output=csv";
+
+  // IDs dos carros que queres mostrar
+  const carrosParaMostrar = ["1","2","3"];
+
+  function mostrarCarro(carro) {
+    if(!carrosParaMostrar.includes(carro.id)) return;
+
+    const container = document.getElementById("cards-container");
+    const card = document.createElement("div");
+    card.classList.add("carro-card");
+    card.innerHTML = `
+      <img src="${carro.imagem}" alt="${carro.titulo}">
+      <div class="conteudo">
+        <h3>${carro.titulo}</h3>
+        <p><strong>Preço:</strong> ${carro.preco} €</p>
+        <p>${carro.descricao}</p>
+        <button onclick="abrirDetalhes('${carro.id}')">Mais detalhes</button>
+      </div>
+    `;
+    container.appendChild(card);
+  }
+
+  function abrirDetalhes(id) {
+    alert("Abrir página do carro ID: " + id);
+  }
+
+  function abrirLateral() {
+    document.getElementById("lateral").style.left = "0";
+  }
+
+  function fecharLateral() {
+    document.getElementById("lateral").style.left = "-260px";
+  }
+
+  function init() {
+    Tabletop.init({
+      key: sheetURL,
+      simpleSheet: true,
+      callback: function(data) {
+        data.forEach(carro => mostrarCarro(carro));
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
